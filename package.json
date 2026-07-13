@@ -1,0 +1,19 @@
+{
+  "name": "tgminiappwork",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Telegram Mini App scaffold for Milestone 1.",
+  "type": "module",
+  "scripts": {
+    "dev:api": "node --watch apps/api/src/server.js",
+    "dev:web": "node apps/web/src/dev-server.js",
+    "build": "node scripts/build-web.js",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test apps/**/*.test.js packages/**/*.test.js",
+    "package:web": "node scripts/package-web.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

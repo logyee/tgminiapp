@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Telegram Mini App HTML Demo</title>
+    <style>
+      :root {
+        --bg: #f4f7fb;
+        --card: #ffffff;
+        --text: #172033;
+        --muted: #536275;
+        --brand: #2688eb;
+        --brand-dark: #183b65;
+        --border: #dbe4f0;
+        color: var(--text);
+        background: var(--bg);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+      }
+
+      button,
+      input,
+      textarea {
+        font: inherit;
+      }
+
+      .app-shell {
+        margin: 0 auto;
+        max-width: 960px;
+        min-height: 100vh;
+        padding: 24px;
+      }
+
+      .hero,
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 28px;
+        box-shadow: 0 24px 80px rgb(23 32 51 / 12%);
+      }
+
+      .hero {
+        padding: 32px;
+      }
+
+      .eyebrow {
+        color: var(--brand);
+        font-size: 0.8rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        margin: 0 0 12px;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        font-size: clamp(2.1rem, 8vw, 4.6rem);
+        line-height: 0.95;
+        margin: 0;
+      }
+
+      h2 {
+        margin: 0 0 16px;
+      }
+
+      .lede {
+        color: var(--muted);
+        font-size: 1.1rem;
+        line-height: 1.7;
+        margin: 24px 0 0;
+      }
+
+      .grid {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        margin-top: 16px;
+      }
+
+      .card {
+        padding: 22px;
+      }
+
+      .status-row,
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .badge {
+        background: #eef6ff;
+        border-radius: 999px;
+        color: var(--brand-dark);
+        display: inline-flex;
+        font-weight: 700;
+        padding: 8px 12px;
+      }
+
+      .field {
+        display: grid;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+
+      label {
+        color: var(--brand-dark);
+        font-weight: 700;
+      }
+
+      input,
+      textarea {
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 12px 14px;
+        width: 100%;
+      }
+
+      textarea {
+        min-height: 96px;
+        resize: vertical;
+      }
+
+      button {
+        background: var(--brand);
+        border: 0;
+        border-radius: 14px;
+        color: #ffffff;
+        cursor: pointer;
+        font-weight: 800;
+        padding: 12px 16px;
+      }
+
+      button.secondary {
+        background: #eef6ff;
+        color: var(--brand-dark);
+      }
+
+      pre {
+        background: #0f172a;
+        border-radius: 16px;
+        color: #dbeafe;
+        margin: 0;
+        max-height: 260px;
+        overflow: auto;
+        padding: 16px;
+        white-space: pre-wrap;
+      }
+
+      .event-list {
+        display: grid;
+        gap: 8px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .event-list li {
+        background: #f8fbff;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 10px 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="hero" aria-labelledby="hero-title">
+        <p class="eyebrow">Direct HTML Telegram Mini App</p>
+        <h1 id="hero-title">可直接使用的 HTML 版本</h1>
+        <p class="lede">
+          這是一個單檔 HTML Mini App 原型：可直接用瀏覽器打開，也可放到 HTTPS 靜態站點後由 Telegram Bot 開啟。
+          目前提供 Telegram 環境偵測、主題同步、本地資料保存、API 健康檢查與診斷匯出功能。
+        </p>
+      </section>
+
+      <section class="grid" aria-label="功能區塊">
+        <article class="card">
+          <h2>Telegram 狀態</h2>
+          <div class="status-row" id="telegram-status"></div>
+          <pre id="telegram-debug">正在讀取 Telegram WebApp context...</pre>
+        </article>
+
+        <article class="card">
+          <h2>API 健康檢查</h2>
+          <p class="lede">預設檢查 <code>/health</code>，可搭配 Milestone 1 API 使用。</p>
+          <div class="actions">
+            <button id="check-health" type="button">檢查 API</button>
+            <button class="secondary" id="clear-events" type="button">清除事件</button>
+          </div>
+          <pre id="health-output">尚未檢查</pre>
+        </article>
+
+        <article class="card">
+          <h2>需求草稿</h2>
+          <form id="requirement-form">
+            <div class="field">
+              <label for="feature-title">功能名稱</label>
+              <input id="feature-title" name="featureTitle" placeholder="例如：會員積分首頁" required />
+            </div>
+            <div class="field">
+              <label for="feature-notes">功能描述</label>
+              <textarea id="feature-notes" name="featureNotes" placeholder="描述這個 Mini App 首頁或核心功能要做什麼" required></textarea>
+            </div>
+            <div class="actions">
+              <button type="submit">保存草稿</button>
+              <button class="secondary" id="export-diagnostics" type="button">匯出診斷</button>
+            </div>
+          </form>
+          <pre id="draft-output">尚未保存草稿</pre>
+        </article>
+
+        <article class="card">
+          <h2>事件紀錄</h2>
+          <ul class="event-list" id="event-list"></ul>
+        </article>
+      </section>
+    </main>
+
+    <script>
+      const eventList = document.querySelector('#event-list');
+      const telegramDebug = document.querySelector('#telegram-debug');
+      const telegramStatus = document.querySelector('#telegram-status');
+      const healthOutput = document.querySelector('#health-output');
+      const draftOutput = document.querySelector('#draft-output');
+      const form = document.querySelector('#requirement-form');
+      const titleInput = document.querySelector('#feature-title');
+      const notesInput = document.querySelector('#feature-notes');
+
+      const events = [];
+      const telegram = window.Telegram?.WebApp;
+
+      function recordEvent(name, detail = {}) {
+        const entry = {
+          name,
+          detail,
+          timestamp: new Date().toISOString()
+        };
+        events.unshift(entry);
+        eventList.innerHTML = events
+          .slice(0, 8)
+          .map((event) => `<li><strong>${event.name}</strong><br /><small>${event.timestamp}</small></li>`)
+          .join('');
+      }
+
+      function setBadge(text) {
+        const badge = document.createElement('span');
+        badge.className = 'badge';
+        badge.textContent = text;
+        telegramStatus.append(badge);
+      }
+
+      function applyTelegramTheme() {
+        if (!telegram?.themeParams) {
+          return;
+        }
+
+        const theme = telegram.themeParams;
+        document.documentElement.style.setProperty('--bg', theme.bg_color || '#f4f7fb');
+        document.documentElement.style.setProperty('--card', theme.secondary_bg_color || '#ffffff');
+        document.documentElement.style.setProperty('--text', theme.text_color || '#172033');
+        document.documentElement.style.setProperty('--muted', theme.hint_color || '#536275');
+        document.documentElement.style.setProperty('--brand', theme.button_color || '#2688eb');
+        document.documentElement.style.setProperty('--brand-dark', theme.link_color || '#183b65');
+      }
+
+      function renderTelegramContext() {
+        telegramStatus.innerHTML = '';
+
+        if (!telegram) {
+          setBadge('Browser preview mode');
+          telegramDebug.textContent = JSON.stringify(
+            {
+              mode: 'browser',
+              message: '未偵測到 Telegram WebApp。部署到 HTTPS 並從 Telegram Bot 開啟後會顯示真實 context。'
+            },
+            null,
+            2
+          );
+          recordEvent('telegram_context_missing');
+          return;
+        }
+
+        telegram.ready();
+        telegram.expand();
+        applyTelegramTheme();
+        setBadge(`platform: ${telegram.platform || 'unknown'}`);
+        setBadge(`version: ${telegram.version || 'unknown'}`);
+
+        const unsafeUser = telegram.initDataUnsafe?.user ?? null;
+        telegramDebug.textContent = JSON.stringify(
+          {
+            platform: telegram.platform,
+            version: telegram.version,
+            colorScheme: telegram.colorScheme,
+            userPreview: unsafeUser,
+            hasSignedInitData: Boolean(telegram.initData)
+          },
+          null,
+          2
+        );
+        recordEvent('telegram_context_loaded', { platform: telegram.platform });
+      }
+
+      async function checkHealth() {
+        healthOutput.textContent = '檢查中...';
+        try {
+          const response = await fetch('/health');
+          const body = await response.json();
+          healthOutput.textContent = JSON.stringify({ status: response.status, body }, null, 2);
+          recordEvent('health_check_succeeded', { status: response.status });
+        } catch (error) {
+          healthOutput.textContent = JSON.stringify(
+            {
+              error: '無法連線到 /health。若直接打開 HTML 檔，請同時啟動 API 或部署反向代理。',
+              detail: error.message
+            },
+            null,
+            2
+          );
+          recordEvent('health_check_failed');
+        }
+      }
+
+      function loadDraft() {
+        const draft = JSON.parse(localStorage.getItem('tgminiapp.requirementDraft') || 'null');
+        if (!draft) {
+          return;
+        }
+
+        titleInput.value = draft.featureTitle;
+        notesInput.value = draft.featureNotes;
+        draftOutput.textContent = JSON.stringify(draft, null, 2);
+        recordEvent('draft_loaded');
+      }
+
+      function saveDraft(formData) {
+        const draft = {
+          featureTitle: formData.get('featureTitle'),
+          featureNotes: formData.get('featureNotes'),
+          savedAt: new Date().toISOString()
+        };
+        localStorage.setItem('tgminiapp.requirementDraft', JSON.stringify(draft));
+        draftOutput.textContent = JSON.stringify(draft, null, 2);
+        recordEvent('draft_saved');
+
+        if (telegram?.MainButton) {
+          telegram.MainButton.setText('草稿已保存');
+          telegram.MainButton.show();
+        }
+      }
+
+      function exportDiagnostics() {
+        const diagnostics = {
+          generatedAt: new Date().toISOString(),
+          userAgent: navigator.userAgent,
+          telegramDetected: Boolean(telegram),
+          draft: JSON.parse(localStorage.getItem('tgminiapp.requirementDraft') || 'null'),
+          events
+        };
+        const blob = new Blob([JSON.stringify(diagnostics, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'tgminiapp-diagnostics.json';
+        link.click();
+        URL.revokeObjectURL(url);
+        recordEvent('diagnostics_exported');
+      }
+
+      document.querySelector('#check-health').addEventListener('click', checkHealth);
+      document.querySelector('#clear-events').addEventListener('click', () => {
+        events.length = 0;
+        eventList.innerHTML = '';
+      });
+      document.querySelector('#export-diagnostics').addEventListener('click', exportDiagnostics);
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        saveDraft(new FormData(form));
+      });
+
+      renderTelegramContext();
+      loadDraft();
+    </script>
+  </body>
+</html>
